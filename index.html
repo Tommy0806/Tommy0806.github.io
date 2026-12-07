@@ -158,9 +158,7 @@ body.menu-open .nav-panel { opacity: 1; visibility: visible; }
 .exp { padding-top: var(--sec-y); padding-bottom: var(--sec-y); display: flex; flex-direction: column; gap: 32px; }
 .tl { border-top: 1px solid var(--border); }
 .tl + .label { margin-top: 56px; }
-.exp-head { display: flex; flex-direction: column; gap: 32px; }
-.exp-head + .tl { margin-top: 24px; }
-.exp-title { display: inline-block; }
+.exp > .tl:first-of-type { margin-top: 24px; }
 .tl-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px 40px; padding: 36px 0; border-bottom: 1px solid var(--border); }
 .tl-date { font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .tl-role { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
@@ -179,25 +177,13 @@ body.menu-open .nav-panel { opacity: 1; visibility: visible; }
 .cta:hover { background: var(--accent); color: #000; }
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 12px; letter-spacing: 0.1em; color: var(--text-secondary); }
 
-/* pinned scroll (desktop with GSAP: body.pin-on) */
+/* pinned hero (desktop with GSAP: body.pin-on) */
 .hero-statement { display: none; }
 body.pin-on .hero { overflow: hidden; }
 body.pin-on .hero-statement { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 var(--pad-x); pointer-events: none; opacity: 0; }
 .hero-statement p { margin: 0; max-width: 1100px; font-size: clamp(34px, 4.4vw, 68px); font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; }
 .hero-statement strong { font-weight: inherit; color: var(--accent); }
 .hero-statement .w { opacity: 0.12; }
-
-body.pin-on .works-pin { height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: var(--nav-h); overflow: hidden; }
-body.pin-on .works-head { padding-top: 0; }
-body.pin-on .rows { display: flex; gap: 20px; width: max-content; margin-top: 40px; padding: 0 var(--pad-x) 0 max(var(--pad-x), calc((100vw - 1320px) / 2 + var(--pad-x))); border-top: 0; }
-body.pin-on .row { flex: 0 0 clamp(320px, 34vw, 600px); height: clamp(280px, 44vh, 440px); border: 1px solid var(--border); border-radius: 4px; background: var(--bg-card); overflow: hidden; }
-body.pin-on .row-inner { max-width: none; height: 100%; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
-body.pin-on .row-title { font-size: clamp(22px, 2vw, 28px); line-height: 1.3; }
-body.pin-on .row-stack { margin-top: auto; }
-body.pin-on .row-tag { align-self: flex-start; }
-
-body.pin-on .exp-head { position: sticky; top: var(--nav-h); z-index: 5; }
-body.pin-on .exp-head::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; z-index: -1; background: var(--bg); border-bottom: 1px solid rgba(34,34,34, var(--bar, 0)); }
 
 /* responsive */
 @media (max-width: 768px) {
@@ -338,7 +324,6 @@ body.pin-on .exp-head::before { content: ""; position: absolute; top: 0; bottom:
 
   <!-- 02 WORKS -->
   <section id="works" class="works">
-    <div class="works-pin">
     <div class="wrap works-head">
       <p class="label">02 — Works</p>
       <div class="works-head-row">
@@ -415,7 +400,6 @@ body.pin-on .exp-head::before { content: ""; position: absolute; top: 0; bottom:
         </div>
       </article>
     </div>
-    </div>
 
     <!-- KPI SPOTLIGHT -->
     <div class="wrap spot-wrap">
@@ -459,10 +443,8 @@ body.pin-on .exp-head::before { content: ""; position: absolute; top: 0; bottom:
 
   <!-- 03 EXPERIENCE -->
   <section id="experience" class="wrap exp">
-    <div class="exp-head">
-      <p class="label">03 — Experience</p>
-      <h2 class="display"><span class="exp-title reveal-h">EXPERIENCE</span></h2>
-    </div>
+    <p class="label">03 — Experience</p>
+    <h2 class="display reveal-h">EXPERIENCE</h2>
 
     <div class="tl">
       <div class="tl-row">
@@ -688,7 +670,8 @@ body.pin-on .exp-head::before { content: ""; position: absolute; top: 0; bottom:
     batch('.reveal-c', { y: 30, opacity: 0 }, 0.1);
   }
 
-  /* split the hero statement into words for the scroll reveal */
+  /* ---------- hero: pinned scroll (desktop only) ---------- */
+  /* split the statement into words for the scroll reveal */
   (function splitWords(node) {
     Array.prototype.slice.call(node.childNodes).forEach(function (child) {
       if (child.nodeType === 3) {
@@ -710,12 +693,9 @@ body.pin-on .exp-head::before { content: ""; position: absolute; top: 0; bottom:
 
   var mm = gsap.matchMedia();
 
-  /* ---------- desktop: pinned scroll ---------- */
   mm.add('(min-width: 769px)', function () {
     document.body.classList.add('pin-on');
     var navH = nav.offsetHeight;
-
-    /* hero: name spreads apart, then the statement reads in word by word */
     var lines = gsap.utils.toArray('.hero-name .line');
     gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=150%', pin: true, scrub: 0.8 } })
       .to(['.hero-top', '.hero-bottom', '.hero-kr'], { opacity: 0, y: -30, duration: 0.25 }, 0)
@@ -727,16 +707,7 @@ body.pin-on .exp-head::before { content: ""; position: absolute; top: 0; bottom:
       .to('.hero-statement .w', { opacity: 1, duration: 0.2, stagger: 0.06 }, 0.55)
       .to({}, { duration: 0.3 });
 
-    /* works: cards slide sideways while the section stays put */
-    var track = document.querySelector('.rows');
-    function dist() { return Math.max(0, track.scrollWidth - window.innerWidth); }
-    gsap.to(track, {
-      x: function () { return -dist(); },
-      ease: 'none',
-      scrollTrigger: { trigger: '.works-pin', start: 'top top', end: function () { return '+=' + dist(); }, pin: true, scrub: 0.8, invalidateOnRefresh: true }
-    });
-
-    /* spotlight: KPIs count up one by one, then the three roles (pin only if it fits) */
+    /* main project spotlight: KPIs count up one by one, then the three roles (pin only if it fits) */
     var spot = document.querySelector('.spot');
     if (spot.offsetHeight <= window.innerHeight - navH - 32) {
       var kpis = gsap.utils.toArray('.kpi');
@@ -757,21 +728,6 @@ body.pin-on .exp-head::before { content: ""; position: absolute; top: 0; bottom:
     } else {
       spotReveal();
     }
-
-    /* experience: the big title shrinks into a bar that follows through the section */
-    var head = document.querySelector('.exp-head');
-    var headLabel = head.querySelector('.label');
-    var headTitle = head.querySelector('h2');
-    var fullH = head.offsetHeight;
-    var shift = headTitle.offsetTop;
-    var s = 0.36;
-    var compactH = Math.round(headTitle.offsetHeight * s + 24);
-    var padTop = parseFloat(getComputedStyle(document.querySelector('.exp')).paddingTop);
-    gsap.set(head, { height: compactH, marginBottom: fullH - compactH });
-    gsap.timeline({ scrollTrigger: { trigger: '.exp', start: 'top+=' + padTop + ' top+=' + navH, end: '+=' + (fullH - compactH), scrub: 0.5 } })
-      .to(headLabel, { opacity: 0, duration: 0.4 }, 0)
-      .to(headTitle, { scale: s, y: -shift + 12, transformOrigin: 'left top', ease: 'none', duration: 1 }, 0)
-      .to(head, { '--bar': 1, duration: 0.3 }, 0.7);
 
     return function () {
       document.body.classList.remove('pin-on');
