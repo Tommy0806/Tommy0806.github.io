@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KWON YONG WOO — AI Engineer Portfolio</title>
+<style>
+@import "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css";
+
+:root {
+  --bg: #0A0A0A;
+  --bg-alt: #111111;
+  --bg-card: #161616;
+  --text-primary: #F0F0F0;
+  --text-secondary: #888888;
+  --accent: #39FF14;
+  --border: #222222;
+  --pad-x: clamp(20px, 4vw, 56px);
+  --sec-y: clamp(80px, 10vw, 140px);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+a { color: inherit; }
+::selection { background: var(--accent); color: #000; }
+
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: var(--pad-x); padding-right: var(--pad-x); }
+.label { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+.display { margin: 0; font-size: clamp(56px, 7vw, 100px); font-weight: 900; line-height: 0.9; letter-spacing: -0.04em; }
+.body { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.9; color: var(--text-secondary); }
+.body strong { color: var(--text-primary); font-weight: 600; }
+
+/* progress + cursor */
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left center; z-index: 100; }
+.cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; border-radius: 50%; pointer-events: none; z-index: 200; display: none; }
+.cursor-dot { width: 6px; height: 6px; background: var(--accent); z-index: 201; transition: background-color .3s ease; }
+.cursor-ring { width: 36px; height: 36px; border: 1.5px solid rgba(57,255,20,0.5); transition: width .3s ease, height .3s ease, background-color .3s ease, border-color .3s ease; }
+body.has-cursor .cursor-dot, body.has-cursor .cursor-ring { display: block; }
+body.has-cursor, body.has-cursor * { cursor: none !important; }
+body.cursor-hover .cursor-ring { width: 52px; height: 52px; background: var(--accent); border-color: var(--accent); }
+body.cursor-hover .cursor-dot { background: #000; }
+
+/* hero */
+.hero { position: relative; height: 100vh; min-height: 640px; padding: clamp(20px, 3vw, 40px) var(--pad-x); display: flex; flex-direction: column; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.hero-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.03;
+  background-image: repeating-linear-gradient(90deg, var(--text-primary) 0 1px, transparent 1px 120px),
+                    repeating-linear-gradient(0deg, var(--text-primary) 0 1px, transparent 1px 120px); }
+.hero-top, .hero-bottom { position: relative; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.hero-top { align-items: flex-start; }
+.hero-bottom { align-items: flex-end; }
+.hero-job { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.hero-year { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; color: var(--text-secondary); }
+.hero-kr { margin: 0 0 20px; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.hero-name { margin: 0; font-size: clamp(64px, 10vw, 140px); font-weight: 900; line-height: 0.88; letter-spacing: -0.05em; text-transform: uppercase; }
+.hero-name .line { display: block; padding-bottom: 0.04em; }
+.hero-name .line.accent { color: var(--accent); }
+.hero-bio { margin: 0; max-width: 460px; font-size: 16px; line-height: 1.7; color: var(--text-secondary); }
+.hero-bio strong { color: var(--text-primary); font-weight: 600; }
+.hero-scroll { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; padding: 12px 0; }
+
+/* marquee */
+.marquee { background: var(--accent); color: #000; overflow: hidden; padding: 18px 0; white-space: nowrap; }
+.marquee-track { display: inline-flex; animation: marquee 28s linear infinite; }
+.marquee-group { display: inline-flex; gap: 32px; padding-right: 32px; font-size: 22px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* about */
+.about { padding-top: var(--sec-y); padding-bottom: var(--sec-y); display: grid; grid-template-columns: 5fr 7fr; gap: clamp(40px, 5vw, 72px); }
+.about-left { display: flex; flex-direction: column; gap: 32px; }
+.quote { margin: 0; padding-left: 0; font-size: clamp(20px, 2vw, 26px); font-weight: 700; line-height: 1.5; letter-spacing: -0.02em; }
+.quote em { font-style: normal; color: var(--accent); }
+.about-right { display: flex; flex-direction: column; gap: 40px; padding-top: 8px; }
+.about-copy { display: flex; flex-direction: column; gap: 20px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 28px; display: flex; flex-direction: column; gap: 14px; transition: border-color .3s ease; }
+.card:hover { border-color: var(--accent); }
+.card-num { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--accent); }
+.card h3 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.card p { margin: 0; font-size: 15px; line-height: 1.8; color: var(--text-secondary); }
+
+/* works */
+.works { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.works-head { padding-top: var(--sec-y); display: flex; flex-direction: column; gap: 32px; }
+.works-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.works-head-row .body { max-width: 420px; }
+.rows { margin-top: 48px; border-top: 1px solid var(--border); }
+.row { position: relative; isolation: isolate; border-bottom: 1px solid var(--border); }
+.row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform .45s cubic-bezier(.455,.03,.515,.955); }
+.row:hover::before { transform: scaleX(1); }
+.row * { transition: color .3s ease, border-color .3s ease; }
+.row:hover * { color: #000 !important; border-color: #000 !important; }
+.row-inner { padding-top: 32px; padding-bottom: 32px; display: grid; grid-template-columns: 48px minmax(0, 1fr) 280px auto; align-items: baseline; gap: 12px 32px; }
+.row-num { font-size: 13px; font-weight: 700; color: var(--accent); }
+.row-title { margin: 0; font-size: clamp(24px, 2.6vw, 36px); font-weight: 800; letter-spacing: -0.03em; }
+.row-desc { margin: 8px 0 0; font-size: 15px; line-height: 1.7; color: var(--text-secondary); }
+.row-stack { font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.row-tag { font-size: 13px; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+.row-tag.main { color: var(--text-primary); border-color: var(--accent); }
+
+.spot-wrap { padding-top: clamp(64px, 8vw, 112px); padding-bottom: var(--sec-y); }
+.spot { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: 48px; }
+.spot-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
+.spot-intro { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.spot-title { margin: 0; font-size: clamp(28px, 3.4vw, 44px); font-weight: 900; line-height: 1.2; letter-spacing: -0.03em; }
+.spot-meta { flex: 0 1 320px; margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; font-size: 14px; line-height: 1.6; align-content: start; }
+.spot-meta dt { color: var(--text-secondary); }
+.spot-meta dd { margin: 0; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+.kpi { background: var(--bg-card); padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; }
+.kpi-val { display: flex; align-items: baseline; gap: 6px; }
+.kpi-num { font-size: clamp(56px, 6vw, 80px); font-weight: 900; line-height: 1; letter-spacing: -0.05em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.kpi-unit { font-size: 18px; font-weight: 800; }
+.kpi-label { font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+.spot-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.spot-roles h4 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+.spot-roles h4 span { color: var(--accent); }
+.spot-roles p { margin: 0; font-size: 15px; line-height: 1.8; color: var(--text-secondary); }
+
+/* experience */
+.exp { padding-top: var(--sec-y); padding-bottom: var(--sec-y); display: flex; flex-direction: column; gap: 32px; }
+.tl { border-top: 1px solid var(--border); }
+.tl + .label { margin-top: 56px; }
+.exp > .tl:first-of-type { margin-top: 24px; }
+.tl-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px 40px; padding: 36px 0; border-bottom: 1px solid var(--border); }
+.tl-date { font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tl-role { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.tl-org { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); }
+.tl-list { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.9; color: var(--text-secondary); }
+
+/* contact */
+.contact { background: var(--bg-alt); border-top: 1px solid var(--border); }
+.contact-inner { padding-top: var(--sec-y); padding-bottom: 48px; display: flex; flex-direction: column; gap: 48px; }
+.talk { margin: 0; font-size: clamp(72px, 12vw, 180px); font-weight: 900; line-height: 0.88; letter-spacing: -0.05em; }
+.talk span { display: block; }
+.talk .accent { color: var(--accent); }
+.contact-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 32px; }
+.contact-row .body { max-width: 440px; }
+.cta { display: inline-flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 36px; border: 1.5px solid var(--accent); border-radius: 999px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 800; text-decoration: none; transition: background-color .3s ease, color .3s ease; will-change: transform; }
+.cta:hover { background: var(--accent); color: #000; }
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 12px; letter-spacing: 0.1em; color: var(--text-secondary); }
+
+/* responsive */
+@media (max-width: 768px) {
+  .about { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; }
+  .row-inner { grid-template-columns: 36px minmax(0, 1fr); }
+  .row-stack, .row-tag { grid-column: 2; justify-self: start; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spot-roles { grid-template-columns: 1fr; }
+  .tl-row { grid-template-columns: 1fr; gap: 10px; padding: 28px 0; }
+  .marquee-group { font-size: 16px; gap: 20px; padding-right: 20px; }
+  .cta { width: 100%; justify-content: center; padding: 0 20px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-top">
+    <p class="hero-job">AI Engineer · 신입</p>
+    <p class="hero-year">2026</p>
+  </div>
+  <div>
+    <p class="hero-kr">권용우 —</p>
+    <h1 class="hero-name" aria-label="KWON YONG WOO">
+      <span class="line">Kwon</span>
+      <span class="line">Yong</span>
+      <span class="line accent">Woo.</span>
+    </h1>
+  </div>
+  <div class="hero-bottom">
+    <p class="hero-bio">단순히 쓰는 데서 멈추지 않고, <strong>검증하고 근거를 찾아 활용하는</strong> AI 엔지니어를 지향합니다.</p>
+    <a class="hero-scroll" href="#about">Scroll ↓</a>
+  </div>
+</header>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-label="보유 기술 키워드">
+  <div class="marquee-track">
+    <span class="marquee-group">
+      <span>LangGraph</span><span aria-hidden="true">✦</span>
+      <span>RAG · 하이브리드 검색</span><span aria-hidden="true">✦</span>
+      <span>FastAPI</span><span aria-hidden="true">✦</span>
+      <span>PostgreSQL · pgvector</span><span aria-hidden="true">✦</span>
+      <span>WebRTC · STT · TTS</span><span aria-hidden="true">✦</span>
+      <span>pytest 검증</span><span aria-hidden="true">✦</span>
+      <span>PyTorch</span><span aria-hidden="true">✦</span>
+      <span>Docker Compose</span><span aria-hidden="true">✦</span>
+    </span>
+    <span class="marquee-group" aria-hidden="true">
+      <span>LangGraph</span><span>✦</span>
+      <span>RAG · 하이브리드 검색</span><span>✦</span>
+      <span>FastAPI</span><span>✦</span>
+      <span>PostgreSQL · pgvector</span><span>✦</span>
+      <span>WebRTC · STT · TTS</span><span>✦</span>
+      <span>pytest 검증</span><span>✦</span>
+      <span>PyTorch</span><span>✦</span>
+      <span>Docker Compose</span><span>✦</span>
+    </span>
+  </div>
+</div>
+
+<main>
+  <!-- 01 ABOUT -->
+  <section id="about" class="wrap about">
+    <div class="about-left">
+      <p class="label">01 — About</p>
+      <h2 class="display reveal-h">ABOUT</h2>
+      <blockquote class="quote reveal-p"><em>“</em>AI에게 맡길 일과, 사람이 직접 보고 묻고 확인해야 할 지점을 구분하는 개발자가 되겠습니다.<em>”</em></blockquote>
+    </div>
+    <div class="about-right">
+      <div class="about-copy">
+        <p class="body reveal-p">교육 상담을 하면서 학생마다 묻는 내용과 안내할 내용이 거의 같다는 걸 알게 됐습니다. 학교·학과·학년에 맞춰 커리큘럼을 안내하는 반복 업무를 자동화하고, 답이 애매하거나 아직 방향을 못 잡은 학생은 따로 가려내 대면 상담으로 이어 주는 구조를 <strong>직접 만들어 보고 싶어</strong> AI 개발을 시작했습니다.</p>
+        <p class="body reveal-p">메가스터디 AI 캠퍼스에서 데이터 분석, 머신러닝·딥러닝, LLM 에이전트를 배우고 4인 팀의 팀장으로 AI 면접·채용 시스템 <strong>head-on</strong>을 만들었습니다. 결과를 그대로 믿기보다 어디서 확인할지를 먼저 정하고 시작합니다.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <span class="card-num">01</span>
+          <h3>결과를 직접 확인하는 검증 습관</h3>
+          <p>AI 코딩 에이전트의 결과를 그대로 믿지 않고, 브라우저에서 면접 흐름을 처음부터 끝까지 직접 눌러 보고 검사 코드가 제대로 걸리는지까지 시험으로 확인합니다.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">02</span>
+          <h3>맡길 일과 정할 일을 나누는 설계</h3>
+          <p>판단은 사람, 상태 변경은 코드, 글은 LLM. 모델 성능이 부족해도 규칙 경로와 검증 장치로 서비스가 멈추지 않게 합니다.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">03</span>
+          <h3>팀 공통 계약 관리</h3>
+          <p>팀장으로서 DB 스키마·설정·오류 코드를 공통 계약으로 묶고, 팀원의 변경 요청을 검토·승인한 뒤 반영하고 공지했습니다.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">04</span>
+          <h3>상대 입장에서 듣고 조율하는 소통</h3>
+          <p>3개 기관에서 약 3년간 교육 상담·운영을 하며 사람마다 다른 목표를 듣고, 강사·운영팀과 일정과 요구를 맞췄습니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 WORKS -->
+  <section id="works" class="works">
+    <div class="wrap works-head">
+      <p class="label">02 — Works</p>
+      <div class="works-head-row">
+        <h2 class="display reveal-h">WORKS</h2>
+        <p class="body reveal-p">팀 프로젝트 1건과 교육 과정에서 진행한 머신러닝·딥러닝 실습입니다.</p>
+      </div>
+    </div>
+
+    <div class="rows">
+      <article class="row">
+        <div class="wrap row-inner">
+          <span class="row-num">01</span>
+          <div>
+            <h3 class="row-title">head-on — AI 면접·채용 시스템</h3>
+            <p class="row-desc">팀장 · 공통 계약, 화면과 실시간 면접, AI 파이프라인 검증</p>
+          </div>
+          <span class="row-stack">LangGraph · FastAPI · pgvector · WebRTC</span>
+          <span class="row-tag main">팀 · 2026</span>
+        </div>
+      </article>
+      <article class="row">
+        <div class="wrap row-inner">
+          <span class="row-num">02</span>
+          <div>
+            <h3 class="row-title">산탄데르 고객 만족 예측</h3>
+            <p class="row-desc">랜덤포레스트·GBM·스태킹 앙상블 비교와 Hyperopt 튜닝</p>
+          </div>
+          <span class="row-stack">XGBoost · LightGBM · Hyperopt</span>
+          <span class="row-tag">실습 · 2026</span>
+        </div>
+      </article>
+      <article class="row">
+        <div class="wrap row-inner">
+          <span class="row-num">03</span>
+          <div>
+            <h3 class="row-title">Mercari 가격 예측</h3>
+            <p class="row-desc">상품 설명 텍스트를 TF-IDF 피처로 바꿔 회귀 모델에 결합</p>
+          </div>
+          <span class="row-stack">scikit-learn · TF-IDF · 회귀</span>
+          <span class="row-tag">실습 · 2026</span>
+        </div>
+      </article>
+      <article class="row">
+        <div class="wrap row-inner">
+          <span class="row-num">04</span>
+          <div>
+            <h3 class="row-title">신용카드 사기 검출</h3>
+            <p class="row-desc">불균형 데이터에 SMOTE 적용, 정밀도·재현율·F1·ROC-AUC 비교</p>
+          </div>
+          <span class="row-stack">scikit-learn · SMOTE</span>
+          <span class="row-tag">실습 · 2026</span>
+        </div>
+      </article>
+      <article class="row">
+        <div class="wrap row-inner">
+          <span class="row-num">05</span>
+          <div>
+            <h3 class="row-title">자전거 대여 수요 예측</h3>
+            <p class="row-desc">선형·릿지·라쏘·엘라스틱넷 회귀를 RMSLE로 비교</p>
+          </div>
+          <span class="row-stack">scikit-learn · 회귀 · RMSLE</span>
+          <span class="row-tag">실습 · 2026</span>
+        </div>
+      </article>
+      <article class="row">
+        <div class="wrap row-inner">
+          <span class="row-num">06</span>
+          <div>
+            <h3 class="row-title">CNN 이미지 분류</h3>
+            <p class="row-desc">PyTorch CNN으로 MNIST·CIFAR-10 이미지 분류</p>
+          </div>
+          <span class="row-stack">PyTorch · Conv2d · nn.Module</span>
+          <span class="row-tag">실습 · 2026</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- KPI SPOTLIGHT -->
+    <div class="wrap spot-wrap">
+      <div class="spot">
+        <div class="spot-head">
+          <div class="spot-intro">
+            <p class="label">Spotlight · head-on</p>
+            <h3 class="spot-title reveal-p">판단은 채용담당자,<br>상태 변경은 코드, 글은 LLM.</h3>
+            <p class="body reveal-p">공고 게시부터 1차 서류, 코딩 테스트, 화상 면접, 종합 보고서까지 AI가 준비하고 합격 결정은 사람이 내리는 AI 채용 보조 시스템입니다. 기밀 등급에 따라 로컬 모델과 외부 API를 나눠 쓰고, 개인정보는 가려서 보냅니다.</p>
+          </div>
+          <dl class="spot-meta">
+            <dt>기간</dt><dd>2026.10.21 – 11.27</dd>
+            <dt>인원</dt><dd>4명 (팀장)</dd>
+            <dt>환경</dt><dd>로컬 PC 1대 · GTX 1660 SUPER 6GB</dd>
+            <dt>모델</dt><dd>Claude(외부) · qwen3:8b(로컬) · bge-m3</dd>
+          </dl>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-val"><span class="kpi-num" data-count="9">9</span><span class="kpi-unit">개</span></div><span class="kpi-label">검증한 LangGraph 그래프</span></div>
+          <div class="kpi"><div class="kpi-val"><span class="kpi-num" data-count="3">3</span><span class="kpi-unit">종</span></div><span class="kpi-label">분기 테스트로 확인한 ReAct 에이전트</span></div>
+          <div class="kpi"><div class="kpi-val"><span class="kpi-num" data-count="38">38</span><span class="kpi-unit">일</span></div><span class="kpi-label">프로젝트 수행 기간</span></div>
+          <div class="kpi"><div class="kpi-val"><span class="kpi-num" data-count="6">6</span><span class="kpi-unit">GB</span></div><span class="kpi-label">GPU 한 대에서 STT와 로컬 LLM 동시 구동</span></div>
+        </div>
+        <div class="spot-roles">
+          <div class="reveal-c">
+            <h4><span>01</span> 공통 계약과 변경 관리</h4>
+            <p>DB 변경은 up/down SQL migration 한 쌍으로만 하고, 결정·근거 기록은 트리거로 쌓기만 하도록 막았습니다. 입력 오류는 {field, code, level, meta} 배열로 한 번에 돌려주도록 정했습니다.</p>
+          </div>
+          <div class="reveal-c">
+            <h4><span>02</span> 화면과 실시간 면접</h4>
+            <p>지원자·관리자 화면, SSE 알림, WebRTC 음성·영상, Faster-Whisper(STT)·ElevenLabs(TTS)를 구성하고 질문 음성부터 답변 저장까지 직접 눌러 확인했습니다.</p>
+          </div>
+          <div class="reveal-c">
+            <h4><span>03</span> AI 파이프라인 검증</h4>
+            <p>팀원이 구현한 그래프·에이전트를 LLM·임베딩·NLI를 가짜로 바꾼 분기 테스트로 검증하며, 정답 유출 검사의 오경보와 줄바꿈 때문에 유출을 놓치던 수정안을 찾아 값 단위 비교로 고쳤습니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 EXPERIENCE -->
+  <section id="experience" class="wrap exp">
+    <p class="label">03 — Experience</p>
+    <h2 class="display reveal-h">EXPERIENCE</h2>
+
+    <div class="tl">
+      <div class="tl-row">
+        <span class="tl-date">2025.02 – 2026.02</span>
+        <div><h3 class="tl-role">교육컨설턴트</h3><p class="tl-org">메가스터디 IT 컴퓨터학원 · 교육사업부</p></div>
+        <ul class="tl-list">
+          <li>IT 교육과정(개발, 영상 등) 상담과 커리큘럼 안내</li>
+          <li>학생별 목표와 진로에 맞춘 과정 안내, 직무 전망 조사·설명</li>
+          <li>상담부터 등록까지 전 과정 관리, 등록 전환과 수강생 면담</li>
+        </ul>
+      </div>
+      <div class="tl-row">
+        <span class="tl-date">2023.09 – 2024.12</span>
+        <div><h3 class="tl-role">교육운영</h3><p class="tl-org">JMP코리아 · 행정팀</p></div>
+        <ul class="tl-list">
+          <li>고용노동부 과정 승인을 위한 사업계획서 작성</li>
+          <li>헬스케어·IT 기업 박람회 방문으로 계획 수립 자료 수집</li>
+          <li>원활한 수업 진행을 위한 강사·학생 커뮤니케이션</li>
+        </ul>
+      </div>
+      <div class="tl-row">
+        <span class="tl-date">2022.09 – 2023.07</span>
+        <div><h3 class="tl-role">고객 모집 상담</h3><p class="tl-org">하이미디어아카데미</p></div>
+        <ul class="tl-list">
+          <li>수업 상담 및 학생 관리</li>
+        </ul>
+      </div>
+      <div class="tl-row">
+        <span class="tl-date">2020.06 – 2021.12</span>
+        <div><h3 class="tl-role">육군 병장 만기 전역</h3><p class="tl-org">카투사(KATUSA)</p></div>
+        <div></div>
+      </div>
+    </div>
+
+    <p class="label">Education</p>
+    <div class="tl">
+      <div class="tl-row">
+        <span class="tl-date">2026.05 – 2026.12</span>
+        <div><h3 class="tl-role">빅데이터 분석 및 AI 활용 개발 전문가 취업캠프</h3><p class="tl-org">메가스터디 AI 캠퍼스</p></div>
+        <ul class="tl-list">
+          <li>Pandas·NumPy 데이터 전처리, EDA, Matplotlib·Seaborn 시각화</li>
+          <li>머신러닝: 분류·회귀, XGBoost·LightGBM 앙상블, 군집·차원 축소, TF-IDF</li>
+          <li>딥러닝: PyTorch 회귀·분류, CNN, LSTM, 오토인코더</li>
+          <li>Transformer·LLM 활용, NLP·STT, Agentic AI 멀티에이전트</li>
+        </ul>
+      </div>
+      <div class="tl-row">
+        <span class="tl-date">2016.06 – 2018.06</span>
+        <div><h3 class="tl-role">정보통신 계열 전공 졸업</h3><p class="tl-org">Eastern Institute of Technology (뉴질랜드)</p></div>
+        <div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 CONTACT -->
+  <section id="contact" class="contact">
+    <div class="wrap contact-inner">
+      <p class="label">04 — Contact</p>
+      <h2 class="talk reveal-h"><span>LET’S</span><span class="accent">TALK.</span></h2>
+      <div class="contact-row">
+        <p class="body reveal-p">검증까지 책임지는 AI 엔지니어가 필요하시다면 편하게 연락 주세요.</p>
+        <a class="cta" href="mailto:tommouse0806@gmail.com">tommouse0806@gmail.com <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="footer">
+        <span>© 2026 KWON YONG WOO</span>
+        <span>AI ENGINEER PORTFOLIO</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---------- custom cursor (lerp 0.08) ---------- */
+  if (finePointer) {
+    document.body.classList.add('has-cursor');
+    var dot = document.querySelector('.cursor-dot');
+    var ring = document.querySelector('.cursor-ring');
+    var mx = -100, my = -100, rx = -100, ry = -100;
+    window.addEventListener('mousemove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      dot.style.transform = 'translate(' + mx + 'px,' + my + 'px) translate(-50%,-50%)';
+    });
+    document.addEventListener('mouseover', function (e) {
+      var hit = e.target.closest && e.target.closest('a, button, .row, .card');
+      document.body.classList.toggle('cursor-hover', !!hit);
+    });
+    (function loop() {
+      rx += (mx - rx) * 0.08;
+      ry += (my - ry) * 0.08;
+      ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px) translate(-50%,-50%)';
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* ---------- magnetic CTA (±12px) ---------- */
+  var cta = document.querySelector('.cta');
+  function magnet(x, y, dur, ease) {
+    if (window.gsap) gsap.to(cta, { x: x, y: y, duration: dur, ease: ease });
+    else cta.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  }
+  cta.addEventListener('mousemove', function (e) {
+    var r = cta.getBoundingClientRect();
+    var x = Math.max(-12, Math.min(12, (e.clientX - r.left - r.width / 2) * 0.25));
+    var y = Math.max(-12, Math.min(12, (e.clientY - r.top - r.height / 2) * 0.35));
+    magnet(x, y, 0.4, 'power3.out');
+  });
+  cta.addEventListener('mouseleave', function () { magnet(0, 0, 0.7, 'elastic.out(1, 0.4)'); });
+
+  /* ---------- progress bar ---------- */
+  var bar = document.querySelector('.progress');
+  function setProgress() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = 'scaleX(' + (max > 0 ? window.scrollY / max : 0) + ')';
+  }
+  window.addEventListener('scroll', setProgress, { passive: true });
+  setProgress();
+
+  if (!window.gsap || !window.ScrollTrigger || reduce) return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ---------- page load ---------- */
+  gsap.fromTo('.hero-name .line',
+    { clipPath: 'inset(0 0 100% 0)' },
+    { clipPath: 'inset(0 0 0% 0)', duration: 1.3, stagger: 0.18, ease: 'power4.out', delay: 0.1 });
+  gsap.from(['.hero-job', '.hero-year'], { y: 20, opacity: 0, duration: 0.9, delay: 0.5, ease: 'power3.out' });
+
+  var START = 'top 85%';
+
+  /* display headings */
+  gsap.utils.toArray('.reveal-h').forEach(function (el) {
+    gsap.from(el, { y: 60, opacity: 0, duration: 1.0, ease: 'power3.out', scrollTrigger: { trigger: el, start: START } });
+  });
+  /* body paragraphs */
+  gsap.utils.toArray('.reveal-p').forEach(function (el) {
+    gsap.from(el, { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: START } });
+  });
+
+  /* batched stagger groups */
+  function batch(selector, from, stagger) {
+    gsap.set(selector, from);
+    ScrollTrigger.batch(selector, {
+      start: START,
+      once: true,
+      onEnter: function (els) {
+        gsap.to(els, { x: 0, y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: stagger, overwrite: true });
+      }
+    });
+  }
+  batch('.row', { x: -20, opacity: 0 }, 0.07);
+  batch('.tl-row', { y: 20, opacity: 0 }, 0.1);
+  batch('.card', { y: 30, opacity: 0 }, 0.1);
+  batch('.reveal-c', { y: 30, opacity: 0 }, 0.1);
+
+  /* KPI count-up (once) */
+  ScrollTrigger.create({
+    trigger: '.kpis',
+    start: START,
+    once: true,
+    onEnter: function () {
+      document.querySelectorAll('.kpi-num').forEach(function (el) {
+        var target = parseInt(el.getAttribute('data-count'), 10);
+        var obj = { v: 0 };
+        el.textContent = '0';
+        gsap.to(obj, { v: target, duration: 2, ease: 'power2.out', onUpdate: function () { el.textContent = Math.round(obj.v); } });
+      });
+    }
+  });
+  /* start counters at 0 only once GSAP is ready, so no-JS shows real numbers */
+  document.querySelectorAll('.kpi-num').forEach(function (el) {
+    if (el.getBoundingClientRect().top > window.innerHeight * 0.85) el.textContent = '0';
+  });
+})();
+</script>
+</body>
+</html>
