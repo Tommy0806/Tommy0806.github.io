@@ -17,6 +17,7 @@
   --border: #222222;
   --pad-x: clamp(20px, 4vw, 56px);
   --sec-y: clamp(80px, 10vw, 140px);
+  --nav-h: 64px;
 }
 
 * { box-sizing: border-box; }
@@ -50,8 +51,35 @@ body.has-cursor, body.has-cursor * { cursor: none !important; }
 body.cursor-hover .cursor-ring { width: 52px; height: 52px; background: var(--accent); border-color: var(--accent); }
 body.cursor-hover .cursor-dot { background: #000; }
 
+/* nav */
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 90; height: var(--nav-h); padding: 0 var(--pad-x); display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid transparent; transition: background-color .3s ease, border-color .3s ease; }
+.nav.is-scrolled { background: rgba(10,10,10,0.78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: var(--border); }
+.nav-logo { font-size: 18px; font-weight: 900; letter-spacing: -0.03em; text-decoration: none; }
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: clamp(20px, 3vw, 40px); margin: 0; padding: 0; list-style: none; }
+.nav-links a { display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; color: var(--text-secondary); transition: color .3s ease; }
+.nav-links a .n { letter-spacing: 0.04em; opacity: 0.6; }
+.nav-links a:hover { color: var(--text-primary); }
+.nav-links a.is-active { color: var(--accent); }
+.nav-links a.is-active .n { opacity: 1; }
+.nav-toggle { display: none; position: relative; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; color: inherit; }
+.nav-toggle span { position: absolute; left: 11px; right: 11px; height: 2px; background: currentColor; transition: transform .3s ease, top .3s ease; }
+.nav-toggle span:nth-child(1) { top: 17px; }
+.nav-toggle span:nth-child(2) { top: 25px; }
+body.menu-open .nav-toggle span:nth-child(1) { top: 21px; transform: rotate(45deg); }
+body.menu-open .nav-toggle span:nth-child(2) { top: 21px; transform: rotate(-45deg); }
+.nav-panel { display: none; position: fixed; inset: 0; z-index: 85; background: var(--bg); padding: calc(var(--nav-h) + 24px) var(--pad-x) 32px; flex-direction: column; justify-content: space-between; gap: 32px; overflow-y: auto; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s ease; }
+body.menu-open { overflow: hidden; }
+body.menu-open .nav-panel { opacity: 1; visibility: visible; }
+.nav-panel ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.nav-panel li { border-bottom: 1px solid var(--border); }
+.nav-panel ul a { display: flex; align-items: baseline; gap: 16px; padding: 18px 0; font-size: clamp(32px, 9vw, 48px); font-weight: 900; line-height: 1.1; letter-spacing: -0.04em; text-transform: uppercase; text-decoration: none; transition: color .3s ease; }
+.nav-panel ul a .n { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--accent); }
+.nav-panel ul a.is-active { color: var(--accent); }
+.nav-panel-mail { font-size: 14px; color: var(--text-secondary); text-decoration: none; }
+
 /* hero */
-.hero { position: relative; height: 100vh; min-height: 640px; padding: clamp(20px, 3vw, 40px) var(--pad-x); display: flex; flex-direction: column; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.hero { position: relative; height: 100vh; min-height: 640px; padding: calc(var(--nav-h) + clamp(12px, 2vw, 24px)) var(--pad-x) clamp(20px, 3vw, 40px);display: flex; flex-direction: column; justify-content: space-between; border-bottom: 1px solid var(--border); }
 .hero-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.03;
   background-image: repeating-linear-gradient(90deg, var(--text-primary) 0 1px, transparent 1px 120px),
                     repeating-linear-gradient(0deg, var(--text-primary) 0 1px, transparent 1px 120px); }
@@ -130,7 +158,9 @@ body.cursor-hover .cursor-dot { background: #000; }
 .exp { padding-top: var(--sec-y); padding-bottom: var(--sec-y); display: flex; flex-direction: column; gap: 32px; }
 .tl { border-top: 1px solid var(--border); }
 .tl + .label { margin-top: 56px; }
-.exp > .tl:first-of-type { margin-top: 24px; }
+.exp-head { display: flex; flex-direction: column; gap: 32px; }
+.exp-head + .tl { margin-top: 24px; }
+.exp-title { display: inline-block; }
 .tl-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px 40px; padding: 36px 0; border-bottom: 1px solid var(--border); }
 .tl-date { font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .tl-role { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
@@ -149,6 +179,26 @@ body.cursor-hover .cursor-dot { background: #000; }
 .cta:hover { background: var(--accent); color: #000; }
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 12px; letter-spacing: 0.1em; color: var(--text-secondary); }
 
+/* pinned scroll (desktop with GSAP: body.pin-on) */
+.hero-statement { display: none; }
+body.pin-on .hero { overflow: hidden; }
+body.pin-on .hero-statement { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 var(--pad-x); pointer-events: none; opacity: 0; }
+.hero-statement p { margin: 0; max-width: 1100px; font-size: clamp(34px, 4.4vw, 68px); font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; }
+.hero-statement strong { font-weight: inherit; color: var(--accent); }
+.hero-statement .w { opacity: 0.12; }
+
+body.pin-on .works-pin { height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: var(--nav-h); overflow: hidden; }
+body.pin-on .works-head { padding-top: 0; }
+body.pin-on .rows { display: flex; gap: 20px; width: max-content; margin-top: 40px; padding: 0 var(--pad-x) 0 max(var(--pad-x), calc((100vw - 1320px) / 2 + var(--pad-x))); border-top: 0; }
+body.pin-on .row { flex: 0 0 clamp(320px, 34vw, 600px); height: clamp(280px, 44vh, 440px); border: 1px solid var(--border); border-radius: 4px; background: var(--bg-card); overflow: hidden; }
+body.pin-on .row-inner { max-width: none; height: 100%; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+body.pin-on .row-title { font-size: clamp(22px, 2vw, 28px); line-height: 1.3; }
+body.pin-on .row-stack { margin-top: auto; }
+body.pin-on .row-tag { align-self: flex-start; }
+
+body.pin-on .exp-head { position: sticky; top: var(--nav-h); z-index: 5; }
+body.pin-on .exp-head::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; z-index: -1; background: var(--bg); border-bottom: 1px solid rgba(34,34,34, var(--bar, 0)); }
+
 /* responsive */
 @media (max-width: 768px) {
   .about { grid-template-columns: 1fr; }
@@ -160,6 +210,10 @@ body.cursor-hover .cursor-dot { background: #000; }
   .tl-row { grid-template-columns: 1fr; gap: 10px; padding: 28px 0; }
   .marquee-group { font-size: 16px; gap: 20px; padding-right: 20px; }
   .cta { width: 100%; justify-content: center; padding: 0 20px; font-size: 15px; }
+  :root { --nav-h: 56px; }
+  .nav-links { display: none; }
+  .nav-toggle { display: block; }
+  .nav-panel { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; }
@@ -173,8 +227,29 @@ body.cursor-hover .cursor-dot { background: #000; }
 <div class="cursor-ring" aria-hidden="true"></div>
 <div class="cursor-dot" aria-hidden="true"></div>
 
+<!-- NAV -->
+<nav class="nav" aria-label="주요 메뉴">
+  <a class="nav-logo" href="#top" aria-label="맨 위로">KYW<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about"><span class="n">01</span>About</a></li>
+    <li><a href="#works"><span class="n">02</span>Works</a></li>
+    <li><a href="#experience"><span class="n">03</span>Experience</a></li>
+    <li><a href="#contact"><span class="n">04</span>Contact</a></li>
+  </ul>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="메뉴 열기"><span></span><span></span></button>
+</nav>
+<nav class="nav-panel" id="nav-panel" aria-label="모바일 메뉴">
+  <ul>
+    <li><a href="#about"><span class="n">01</span>About</a></li>
+    <li><a href="#works"><span class="n">02</span>Works</a></li>
+    <li><a href="#experience"><span class="n">03</span>Experience</a></li>
+    <li><a href="#contact"><span class="n">04</span>Contact</a></li>
+  </ul>
+  <a class="nav-panel-mail" href="mailto:tommouse0806@gmail.com">tommouse0806@gmail.com</a>
+</nav>
+
 <!-- HERO -->
-<header class="hero">
+<header class="hero" id="top">
   <div class="hero-grid" aria-hidden="true"></div>
   <div class="hero-top">
     <p class="hero-job">AI Engineer · 신입</p>
@@ -191,6 +266,9 @@ body.cursor-hover .cursor-dot { background: #000; }
   <div class="hero-bottom">
     <p class="hero-bio">단순히 쓰는 데서 멈추지 않고, <strong>검증하고 근거를 찾아 활용하는</strong> AI 엔지니어를 지향합니다.</p>
     <a class="hero-scroll" href="#about">Scroll ↓</a>
+  </div>
+  <div class="hero-statement" aria-hidden="true">
+    <p>단순히 쓰는 데서 멈추지 않고, <strong>검증하고 근거를 찾아 활용하는</strong> AI 엔지니어를 지향합니다.</p>
   </div>
 </header>
 
@@ -260,6 +338,7 @@ body.cursor-hover .cursor-dot { background: #000; }
 
   <!-- 02 WORKS -->
   <section id="works" class="works">
+    <div class="works-pin">
     <div class="wrap works-head">
       <p class="label">02 — Works</p>
       <div class="works-head-row">
@@ -336,6 +415,7 @@ body.cursor-hover .cursor-dot { background: #000; }
         </div>
       </article>
     </div>
+    </div>
 
     <!-- KPI SPOTLIGHT -->
     <div class="wrap spot-wrap">
@@ -379,8 +459,10 @@ body.cursor-hover .cursor-dot { background: #000; }
 
   <!-- 03 EXPERIENCE -->
   <section id="experience" class="wrap exp">
-    <p class="label">03 — Experience</p>
-    <h2 class="display reveal-h">EXPERIENCE</h2>
+    <div class="exp-head">
+      <p class="label">03 — Experience</p>
+      <h2 class="display"><span class="exp-title reveal-h">EXPERIENCE</span></h2>
+    </div>
 
     <div class="tl">
       <div class="tl-row">
@@ -504,10 +586,53 @@ body.cursor-hover .cursor-dot { background: #000; }
   window.addEventListener('scroll', setProgress, { passive: true });
   setProgress();
 
+  /* ---------- navigation ---------- */
+  var nav = document.querySelector('.nav');
+  var toggle = document.querySelector('.nav-toggle');
+  var navAnchors = document.querySelectorAll('.nav-links a, .nav-panel ul a');
+  var sections = ['about', 'works', 'experience', 'contact'].map(function (id) { return document.getElementById(id); });
+
+  function setMenu(open) {
+    document.body.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  }
+  toggle.addEventListener('click', function () { setMenu(!document.body.classList.contains('menu-open')); });
+  document.querySelectorAll('.nav-panel a').forEach(function (a) {
+    a.addEventListener('click', function () { setMenu(false); });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+  window.matchMedia('(min-width: 769px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
+
+  function updateNav() {
+    var y = window.scrollY;
+    nav.classList.toggle('is-scrolled', y > 10);
+
+    /* highlight the section currently in view */
+    var current = null;
+    var mark = window.innerHeight * 0.35;
+    sections.forEach(function (s) { if (s && s.getBoundingClientRect().top <= mark) current = s.id; });
+    if (window.innerHeight + y >= document.documentElement.scrollHeight - 2) current = 'contact';
+    navAnchors.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + current;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  var navTicking = false;
+  window.addEventListener('scroll', function () {
+    if (navTicking) return;
+    navTicking = true;
+    requestAnimationFrame(function () { updateNav(); navTicking = false; });
+  }, { passive: true });
+  window.addEventListener('resize', updateNav);
+  updateNav();
+
   if (!window.gsap || !window.ScrollTrigger || reduce) return;
   gsap.registerPlugin(ScrollTrigger);
 
   /* ---------- page load ---------- */
+  gsap.from(['.nav-logo', '.nav-links li', '.nav-toggle'], { y: -12, opacity: 0, duration: 0.8, stagger: 0.06, delay: 0.4, ease: 'power3.out' });
   gsap.fromTo('.hero-name .line',
     { clipPath: 'inset(0 0 100% 0)' },
     { clipPath: 'inset(0 0 0% 0)', duration: 1.3, stagger: 0.18, ease: 'power4.out', delay: 0.1 });
@@ -538,26 +663,124 @@ body.cursor-hover .cursor-dot { background: #000; }
   batch('.row', { x: -20, opacity: 0 }, 0.07);
   batch('.tl-row', { y: 20, opacity: 0 }, 0.1);
   batch('.card', { y: 30, opacity: 0 }, 0.1);
-  batch('.reveal-c', { y: 30, opacity: 0 }, 0.1);
 
-  /* KPI count-up (once) */
-  ScrollTrigger.create({
-    trigger: '.kpis',
-    start: START,
-    once: true,
-    onEnter: function () {
-      document.querySelectorAll('.kpi-num').forEach(function (el) {
-        var target = parseInt(el.getAttribute('data-count'), 10);
+  var kpiNums = gsap.utils.toArray('.kpi-num');
+
+  /* spotlight without pinning: KPI count-up (once) + role reveal */
+  function spotReveal() {
+    ScrollTrigger.create({
+      trigger: '.kpis',
+      start: START,
+      once: true,
+      onEnter: function () {
+        kpiNums.forEach(function (el) {
+          var target = parseInt(el.getAttribute('data-count'), 10);
+          var obj = { v: 0 };
+          el.textContent = '0';
+          gsap.to(obj, { v: target, duration: 2, ease: 'power2.out', onUpdate: function () { el.textContent = Math.round(obj.v); } });
+        });
+      }
+    });
+    /* start counters at 0 only once GSAP is ready, so no-JS shows real numbers */
+    kpiNums.forEach(function (el) {
+      if (el.getBoundingClientRect().top > window.innerHeight * 0.85) el.textContent = '0';
+    });
+    batch('.reveal-c', { y: 30, opacity: 0 }, 0.1);
+  }
+
+  /* split the hero statement into words for the scroll reveal */
+  (function splitWords(node) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+      if (child.nodeType === 3) {
+        var frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement('span');
+          w.className = 'w';
+          w.textContent = part;
+          frag.appendChild(w);
+        });
+        node.replaceChild(frag, child);
+      } else if (child.nodeType === 1) {
+        splitWords(child);
+      }
+    });
+  })(document.querySelector('.hero-statement p'));
+
+  var mm = gsap.matchMedia();
+
+  /* ---------- desktop: pinned scroll ---------- */
+  mm.add('(min-width: 769px)', function () {
+    document.body.classList.add('pin-on');
+    var navH = nav.offsetHeight;
+
+    /* hero: name spreads apart, then the statement reads in word by word */
+    var lines = gsap.utils.toArray('.hero-name .line');
+    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=150%', pin: true, scrub: 0.8 } })
+      .to(['.hero-top', '.hero-bottom', '.hero-kr'], { opacity: 0, y: -30, duration: 0.25 }, 0)
+      .to(lines[0], { xPercent: -20, duration: 0.6 }, 0)
+      .to(lines[1], { xPercent: 18, duration: 0.6 }, 0)
+      .to(lines[2], { xPercent: -10, duration: 0.6 }, 0)
+      .to('.hero-name', { opacity: 0.04, duration: 0.35 }, 0.3)
+      .to('.hero-statement', { opacity: 1, duration: 0.15 }, 0.45)
+      .to('.hero-statement .w', { opacity: 1, duration: 0.2, stagger: 0.06 }, 0.55)
+      .to({}, { duration: 0.3 });
+
+    /* works: cards slide sideways while the section stays put */
+    var track = document.querySelector('.rows');
+    function dist() { return Math.max(0, track.scrollWidth - window.innerWidth); }
+    gsap.to(track, {
+      x: function () { return -dist(); },
+      ease: 'none',
+      scrollTrigger: { trigger: '.works-pin', start: 'top top', end: function () { return '+=' + dist(); }, pin: true, scrub: 0.8, invalidateOnRefresh: true }
+    });
+
+    /* spotlight: KPIs count up one by one, then the three roles (pin only if it fits) */
+    var spot = document.querySelector('.spot');
+    if (spot.offsetHeight <= window.innerHeight - navH - 32) {
+      var kpis = gsap.utils.toArray('.kpi');
+      var roles = gsap.utils.toArray('.spot-roles > div');
+      gsap.set(kpis, { opacity: 0.2 });
+      gsap.set(roles, { opacity: 0.15, y: 20 });
+      kpiNums.forEach(function (el) { el.textContent = '0'; });
+      var spotTl = gsap.timeline({ scrollTrigger: { trigger: spot, start: 'center center+=' + Math.round(navH / 2), end: '+=140%', pin: true, scrub: 0.8 } });
+      kpis.forEach(function (k, i) {
+        var num = k.querySelector('.kpi-num');
+        var target = parseInt(num.getAttribute('data-count'), 10);
         var obj = { v: 0 };
-        el.textContent = '0';
-        gsap.to(obj, { v: target, duration: 2, ease: 'power2.out', onUpdate: function () { el.textContent = Math.round(obj.v); } });
+        spotTl.to(k, { opacity: 1, duration: 0.3 }, i * 0.45)
+              .to(obj, { v: target, duration: 0.5, ease: 'none', onUpdate: function () { num.textContent = Math.round(obj.v); } }, i * 0.45);
       });
+      roles.forEach(function (r, j) { spotTl.to(r, { opacity: 1, y: 0, duration: 0.4 }, 2 + j * 0.4); });
+      spotTl.to({}, { duration: 0.3 });
+    } else {
+      spotReveal();
     }
+
+    /* experience: the big title shrinks into a bar that follows through the section */
+    var head = document.querySelector('.exp-head');
+    var headLabel = head.querySelector('.label');
+    var headTitle = head.querySelector('h2');
+    var fullH = head.offsetHeight;
+    var shift = headTitle.offsetTop;
+    var s = 0.36;
+    var compactH = Math.round(headTitle.offsetHeight * s + 24);
+    var padTop = parseFloat(getComputedStyle(document.querySelector('.exp')).paddingTop);
+    gsap.set(head, { height: compactH, marginBottom: fullH - compactH });
+    gsap.timeline({ scrollTrigger: { trigger: '.exp', start: 'top+=' + padTop + ' top+=' + navH, end: '+=' + (fullH - compactH), scrub: 0.5 } })
+      .to(headLabel, { opacity: 0, duration: 0.4 }, 0)
+      .to(headTitle, { scale: s, y: -shift + 12, transformOrigin: 'left top', ease: 'none', duration: 1 }, 0)
+      .to(head, { '--bar': 1, duration: 0.3 }, 0.7);
+
+    return function () {
+      document.body.classList.remove('pin-on');
+      kpiNums.forEach(function (el) { el.textContent = el.getAttribute('data-count'); });
+    };
   });
-  /* start counters at 0 only once GSAP is ready, so no-JS shows real numbers */
-  document.querySelectorAll('.kpi-num').forEach(function (el) {
-    if (el.getBoundingClientRect().top > window.innerHeight * 0.85) el.textContent = '0';
-  });
+
+  /* ---------- mobile: plain scroll ---------- */
+  mm.add('(max-width: 768px)', function () { spotReveal(); });
 })();
 </script>
 </body>
