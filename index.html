@@ -139,6 +139,8 @@ body.menu-open .nav-panel { opacity: 1; visibility: visible; }
 .spot { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: 48px; }
 .spot-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
 .spot-intro { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.spot-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; padding: 12px 22px; border: 1.5px solid var(--accent); border-radius: 999px; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; transition: background-color .3s ease, color .3s ease; }
+.spot-link:hover, .spot-link:focus-visible { background: var(--accent); color: #000; outline: none; }
 .spot-title { margin: 0; font-size: clamp(28px, 3.4vw, 44px); font-weight: 900; line-height: 1.2; letter-spacing: -0.03em; }
 .spot-meta { flex: 0 1 320px; margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; font-size: 14px; line-height: 1.6; align-content: start; }
 .spot-meta dt { color: var(--text-secondary); }
@@ -184,6 +186,13 @@ body.pin-on .hero-statement { position: absolute; inset: 0; display: flex; align
 .hero-statement p { margin: 0; max-width: 1100px; font-size: clamp(34px, 4.4vw, 68px); font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; }
 .hero-statement strong { font-weight: inherit; color: var(--accent); }
 .hero-statement .w { opacity: 0.12; }
+
+/* short windows: tighten the spotlight card so it can stay pinned */
+@media (min-width: 769px) and (max-height: 860px) {
+  body.pin-on .spot { padding: 28px clamp(28px, 4vw, 56px); gap: 28px; }
+  body.pin-on .kpi { padding: 18px 20px; gap: 6px; }
+  body.pin-on .kpi-num { font-size: clamp(44px, 4.4vw, 60px); }
+}
 
 /* responsive */
 @media (max-width: 768px) {
@@ -409,6 +418,7 @@ body.pin-on .hero-statement { position: absolute; inset: 0; display: flex; align
             <p class="label">Spotlight · Head-on</p>
             <h3 class="spot-title reveal-p">Head-on<br>AI 면접·채용 시스템</h3>
             <p class="body reveal-p">공고 게시부터 1차 서류, 코딩 테스트, 화상 면접, 종합 보고서까지 AI가 준비하고 합격 결정은 사람이 내리는 AI 채용 보조 시스템입니다. 기밀 등급에 따라 로컬 모델과 외부 API를 나눠 쓰고, 개인정보는 가려서 보냅니다.</p>
+            <a class="spot-link" href="https://github.com/Tommy0806/final_project_21" target="_blank" rel="noopener noreferrer">GitHub에서 소스 코드 보기 <span aria-hidden="true">↗</span></a>
           </div>
           <dl class="spot-meta">
             <dt>기간</dt><dd>2026.10.21 – 11.27</dd>
@@ -709,13 +719,17 @@ body.pin-on .hero-statement { position: absolute; inset: 0; display: flex; align
 
     /* main project spotlight: KPIs count up one by one, then the three roles (pin only if it fits) */
     var spot = document.querySelector('.spot');
-    if (spot.offsetHeight <= window.innerHeight - navH - 32) {
+    var room = window.innerHeight - navH - 32;
+    var fit = Math.min(1, room / spot.offsetHeight);
+    if (fit >= 0.72) {
+      /* short windows: shrink the card to fit instead of dropping the effect */
+      if (fit < 1) gsap.set(spot, { scale: fit, transformOrigin: '50% 0%' });
       var kpis = gsap.utils.toArray('.kpi');
       var roles = gsap.utils.toArray('.spot-roles > div');
       gsap.set(kpis, { opacity: 0.2 });
       gsap.set(roles, { opacity: 0.15, y: 20 });
       kpiNums.forEach(function (el) { el.textContent = '0'; });
-      var spotTl = gsap.timeline({ scrollTrigger: { trigger: spot, start: 'center center+=' + Math.round(navH / 2), end: '+=140%', pin: true, scrub: 0.8 } });
+      var spotTl = gsap.timeline({ scrollTrigger: { trigger: spot, start: fit < 1 ? 'top top+=' + (navH + 16) : 'center center+=' + Math.round(navH / 2), end: '+=140%', pin: true, scrub: 0.8 } });
       kpis.forEach(function (k, i) {
         var num = k.querySelector('.kpi-num');
         var target = parseInt(num.getAttribute('data-count'), 10);
